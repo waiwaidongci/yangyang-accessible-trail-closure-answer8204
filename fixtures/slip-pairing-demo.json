@@ -1,0 +1,111 @@
+[
+  {
+    "action": "register-inquiry-slip",
+    "data": {"slip": "east-1", "post": "east", "at": 10, "landmarks": ["bridge", "gate", "pond"]},
+    "expect": {"slip": "east-1", "revision": 1, "post": "east"}
+  },
+  {
+    "action": "register-inquiry-slip",
+    "data": {"slip": "east-2", "post": "east", "at": 11, "landmarks": ["pond"]},
+    "expect": {"slip": "east-2", "revision": 1}
+  },
+  {
+    "action": "register-inquiry-slip",
+    "data": {"slip": "west-1", "post": "west", "at": 12, "landmarks": ["bridge", "gate", "pond", "tower"]},
+    "expect": {"slip": "west-1", "revision": 1}
+  },
+  {
+    "action": "register-inquiry-slip",
+    "data": {"slip": "west-2", "post": "west", "at": 13, "landmarks": ["bridge", "pond"]},
+    "expect": {"slip": "west-2", "revision": 1}
+  },
+  {
+    "action": "recommend-slip-pairs",
+    "data": {},
+    "expect": {"optimal_pair_count": 2, "optimal_shared_total": 4,
+      "recommended": [
+        {"east_slip": "east-1", "west_slip": "west-1",
+         "shared_landmarks": ["bridge", "gate", "pond"], "shared_count": 3},
+        {"east_slip": "east-2", "west_slip": "west-2",
+         "shared_landmarks": ["pond"], "shared_count": 1}
+      ]}
+  },
+  {
+    "action": "merge-slip-pair",
+    "data": {"merge": "case-2", "east_slip": "east-2", "west_slip": "west-2", "at": 20},
+    "expect": {"merge_id": "case-2", "shared_landmarks": ["pond"], "shared_count": 1}
+  },
+  {
+    "action": "merge-slip-pair",
+    "data": {"merge": "case-x", "east_slip": "east-1", "west_slip": "west-2", "at": 21},
+    "error": 409
+  },
+  {
+    "action": "recommend-slip-pairs",
+    "data": {},
+    "expect": {"optimal_pair_count": 1,
+      "recommended": [
+        {"east_slip": "east-1", "west_slip": "west-1",
+         "shared_landmarks": ["bridge", "gate", "pond"], "shared_count": 3}
+      ]}
+  },
+  {
+    "action": "read-slip-pairing",
+    "data": {"at": 25},
+    "expect": {"at": 25,
+      "recommended": [
+        {"east_slip": "east-1", "west_slip": "west-1",
+         "shared_landmarks": ["bridge", "gate", "pond"], "shared_count": 3}
+      ],
+      "merged": [
+        {"merge_id": "case-2", "east_slip": "east-2", "west_slip": "west-2",
+         "revisions": {"east_slip": 1, "west_slip": 1},
+         "shared_landmarks": ["pond"], "shared_count": 1, "merged_at": 20}
+      ]}
+  },
+  {
+    "action": "correct-inquiry-landmarks",
+    "data": {"slip": "west-2", "revision": 2, "at": 30, "landmarks": ["summit"]},
+    "expect": {"slip": "west-2", "revision": 2, "landmarks": ["summit"]}
+  },
+  {
+    "action": "read-slip-pairing",
+    "data": {"at": 35},
+    "expect": {
+      "merged": [
+        {"merge_id": "case-2", "east_slip": "east-2", "west_slip": "west-2",
+         "revisions": {"east_slip": 1, "west_slip": 1},
+         "shared_landmarks": ["pond"], "shared_count": 1, "merged_at": 20}
+      ],
+      "recommended": [
+        {"east_slip": "east-1", "west_slip": "west-1",
+         "shared_landmarks": ["bridge", "gate", "pond"], "shared_count": 3}
+      ]}
+  },
+  {
+    "action": "merge-slip-pair",
+    "data": {"merge": "case-late", "east_slip": "east-2", "west_slip": "west-2", "at": 36},
+    "error": 409
+  },
+  {
+    "action": "read-slip-pairing",
+    "data": {"at": 15},
+    "expect": {"at": 15, "merged": [],
+      "optimal_pair_count": 2,
+      "recommended": [
+        {"east_slip": "east-1", "west_slip": "west-1",
+         "shared_landmarks": ["bridge", "gate", "pond"], "shared_count": 3},
+        {"east_slip": "east-2", "west_slip": "west-2",
+         "shared_landmarks": ["pond"], "shared_count": 1}
+      ]}
+  },
+  {
+    "action": "inquiry-slip-history",
+    "data": {"slip": "west-2"},
+    "expect": {"slip": "west-2",
+      "revisions": [
+        {"revision": 2, "landmarks": ["summit"], "recorded_at": 30},
+        {"revision": 1, "landmarks": ["bridge", "pond"], "recorded_at": 13}
+      ]}
+  }
+]

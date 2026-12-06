@@ -1,6 +1,7 @@
 """Bind operations for the CLI and HTTP entry points."""
 
 from . import ranger_notices, desk_visibility, detour_network, route_answers, ranger_handoff
+from . import slip_pairing
 
 
 def configure(db):
@@ -8,6 +9,7 @@ def configure(db):
     desk_visibility.configure(db)
     route_answers.configure(db)
     ranger_handoff.configure(db)
+    slip_pairing.configure(db)
 
 
 ACTIONS = {
@@ -33,7 +35,14 @@ ACTIONS = {
     "cancel-delivery": ranger_handoff.cancel,
     "delivery-history": ranger_handoff.history,
     "reconcile-deliveries": ranger_handoff.reconcile,
+    "register-inquiry-slip": slip_pairing.register,
+    "correct-inquiry-landmarks": slip_pairing.correct,
+    "recommend-slip-pairs": slip_pairing.recommend,
+    "read-slip-pairing": slip_pairing.read_pairing,
+    "merge-slip-pair": slip_pairing.merge_pair,
+    "inquiry-slip-history": slip_pairing.history,
 }
 
 # Permission checks and publication invalidation always use live state.
-REPLAY_ACTIONS = {"publish-source", "withdraw-source", "grant-desk", "block-desk"}
+REPLAY_ACTIONS = {"publish-source", "withdraw-source", "grant-desk", "block-desk",
+                  "register-inquiry-slip", "correct-inquiry-landmarks", "merge-slip-pair"}
